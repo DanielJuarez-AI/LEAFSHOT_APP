@@ -3,7 +3,7 @@ import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useState } from "react";
 
 import { PLANTS_DATA } from "../data/plantsData";
-import type { OtherUser } from "../types";
+import type { CommunityPost, OtherUser } from "../types";
 
 export const USER_PROFILES: Record<string, OtherUser> = {
   "María García": {
@@ -78,7 +78,7 @@ export const USER_PROFILES: Record<string, OtherUser> = {
   },
 };
 
-const INITIAL_POSTS = [
+export const INITIAL_POSTS = [
   {
     id: 1,
     user: "María García",
@@ -333,48 +333,28 @@ const INITIAL_POSTS = [
 ];
 
 interface PostsScreenProps {
+  posts: CommunityPost[];
+  onToggleLike: (postId: number) => void;
+  onToggleSave: (postId: number) => void;
+  onAddComment: (postId: number, text: string) => void;
   onUserClick?: (userName: string) => void;
   onPlantClick?: (plantName: string) => void;
 }
 
-export function PostsScreen({ onUserClick, onPlantClick }: PostsScreenProps) {
-  const [posts, setPosts] = useState(INITIAL_POSTS.map(p => ({ ...p, saved: false })));
+export function PostsScreen({
+  posts,
+  onToggleLike,
+  onToggleSave,
+  onAddComment,
+  onUserClick,
+  onPlantClick,
+}: PostsScreenProps) {
   const [showComments, setShowComments] = useState<number | null>(null);
   const [newComment, setNewComment] = useState("");
 
-  const handleLike = (postId: number) => {
-    setPosts(posts.map(post =>
-      post.id === postId
-        ? { ...post, liked: !post.liked, likes: post.liked ? post.likes - 1 : post.likes + 1 }
-        : post
-    ));
-  };
-
-  const handleSave = (postId: number) => {
-    setPosts(posts.map(post =>
-      post.id === postId ? { ...post, saved: !post.saved } : post
-    ));
-  };
-
   const handleAddComment = (postId: number) => {
     if (newComment.trim()) {
-      setPosts(posts.map(post => {
-        if (post.id === postId) {
-          return {
-            ...post,
-            commentsData: [
-              ...post.commentsData,
-              {
-                user: "Tú",
-                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&auto=format", 
-                text: newComment,
-                time: "Ahora"
-              }
-            ]
-          };
-        }
-        return post;
-      }));
+      onAddComment(postId, newComment);
       setNewComment("");
     }
   };
@@ -392,7 +372,11 @@ export function PostsScreen({ onUserClick, onPlantClick }: PostsScreenProps) {
         {posts.map((post) => (
           <div key={post.id} className="bg-card p-4">
             <div className="flex items-center gap-3 mb-3">
-              <button onClick={() => onUserClick?.(post.user)} className="flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => onUserClick?.(post.user)}
+                className="flex-shrink-0"
+              >
                 <ImageWithFallback
                   src={post.userAvatar}
                   alt={post.user}
@@ -400,11 +384,18 @@ export function PostsScreen({ onUserClick, onPlantClick }: PostsScreenProps) {
                 />
               </button>
               <div className="flex-1">
-                <h3 className="text-sm font-semibold">{post.user}</h3>
+                <button
+                  type="button"
+                  onClick={() => onUserClick?.(post.user)}
+                  className="text-left focus:outline-none hover:underline"
+                >
+                  <h3 className="text-sm font-semibold">{post.user}</h3>
+                </button>
                 <p className="text-xs text-muted-foreground">{post.time}</p>
               </div>
               <button
-                onClick={() => handleSave(post.id)}
+                type="button"
+                onClick={() => onToggleSave(post.id)}
                 className={`transition-colors ${post.saved ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
               >
                 <Bookmark className={`w-5 h-5 ${post.saved ? "fill-current" : ""}`} />
@@ -433,7 +424,8 @@ export function PostsScreen({ onUserClick, onPlantClick }: PostsScreenProps) {
 
             <div className="flex items-center gap-6 mb-3">
               <button
-                onClick={() => handleLike(post.id)}
+                type="button"
+                onClick={() => onToggleLike(post.id)}
                 className={`flex items-center gap-2 transition-colors ${
                   post.liked ? "text-destructive" : "text-muted-foreground hover:text-destructive"
                 }`}

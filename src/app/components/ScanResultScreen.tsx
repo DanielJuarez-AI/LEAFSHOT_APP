@@ -1,15 +1,16 @@
-import { ArrowLeft, Share2, Bookmark, Heart, Send, Bot, User, Sparkles } from "lucide-react";
+import { ArrowLeft, Share2, Bookmark, Send, Bot, User, Sparkles } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { motion } from "motion/react";
 import { useState, useEffect, useRef } from "react";
 import { PLANTS_DATA, PlantData } from "../data/plantsData";
 
 interface ScanResultScreenProps {
-  plant?: PlantData; 
-  resumedQuestion?: string | null; // Nuevo prop
+  plant?: PlantData;
+  resumedQuestion?: string | null;
   onBack: () => void;
-  onSaveToGallery: () => void;
-  onShareAsPost: () => void;
+  onSaveToGallery: (plant: PlantData) => void;
+  onShareAsPost: (plant: PlantData) => void;
+  onNewChatQuestion?: (plantName: string, question: string) => void;
 }
 
 interface ChatMessage {
@@ -17,11 +18,43 @@ interface ChatMessage {
   text: string;
 }
 
-export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGallery, onShareAsPost }: ScanResultScreenProps) {
+function buildContextualReply(plant: PlantData, question: string): string {
+  const q = question.toLowerCase();
+  if (q.includes("riego") || q.includes("regar") || q.includes("agua") || q.includes("húmed")) {
+    return `Sobre el riego de ${plant.name}: ${plant.water}`;
+  }
+  if (q.includes("luz") || q.includes("sol") || q.includes("sombra") || q.includes("ilumin")) {
+    return `En cuanto a la luz para ${plant.name}: ${plant.light}`;
+  }
+  if (q.includes("temperatura") || q.includes("clima") || q.includes("frío") || q.includes("frio") || q.includes("calor")) {
+    return `La temperatura ideal para ${plant.name} es: ${plant.temperature}`;
+  }
+  if (q.includes("tóxic") || q.includes("toxic") || q.includes("mascota") || q.includes("perro") || q.includes("gato")) {
+    return `Toxicidad de ${plant.name}: ${plant.toxicity}.`;
+  }
+  if (q.includes("consejo") || q.includes("tip") || q.includes("cuidado") || q.includes("recomiend")) {
+    return `Consejo para cuidar tu ${plant.name}: ${plant.tip}`;
+  }
+  if (q.includes("tamaño") || q.includes("tamano") || q.includes("altura") || q.includes("crec") || q.includes("mide")) {
+    return `${plant.name} alcanza una altura máxima de ${plant.height} y tiene un crecimiento ${plant.growth.toLowerCase()}.`;
+  }
+  return `Entiendo. En el caso de la ${plant.name}, lo ideal es mantener un equilibrio. Evita los excesos y observa cómo reaccionan las hojas. ¿Alguna otra consulta?`;
+}
+
+export function ScanResultScreen({
+  plant,
+  resumedQuestion,
+  onBack,
+  onSaveToGallery,
+  onShareAsPost,
+  onNewChatQuestion,
+}: ScanResultScreenProps) {
   const [resultPlant, setResultPlant] = useState<PlantData | null>(null);
+  const [confidence, setConfidence] = useState<string>("94.2");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const chatScrollRef = useRef<HTMLDivElement>(null);
+  const replyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let currentPlant = plant;
@@ -31,8 +64,8 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
       currentPlant = plantsArray[randomIndex];
     }
     setResultPlant(currentPlant);
+    setConfidence((Math.random() * (99 - 85) + 85).toFixed(1));
 
-    // Lógica para definir si es un chat nuevo o uno retomado
     if (resumedQuestion) {
       setMessages([
         { role: "user", text: resumedQuestion },
@@ -45,7 +78,14 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
     }
   }, [plant, resumedQuestion]);
 
-  // Autoscroll para el chat
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current !== null) {
+        window.clearTimeout(replyTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
@@ -53,16 +93,23 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
   }, [messages]);
 
   const handleSendMessage = () => {
-    if (!inputText.trim()) return;
-    
-    const newMessages: ChatMessage[] = [...messages, { role: "user", text: inputText }];
-    setMessages(newMessages);
+    const trimmed = inputText.trim();
+    if (!trimmed || !resultPlant) return;
+
+    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInputText("");
-    
-    setTimeout(() => {
+    onNewChatQuestion?.(resultPlant.name, trimmed);
+
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
+    }
+
+    const activePlant = resultPlant;
+    replyTimerRef.current = window.setTimeout(() => {
+      replyTimerRef.current = null;
       setMessages((prev) => [
         ...prev,
-        { role: "ai", text: `Entiendo. En el caso de la ${resultPlant?.name}, lo ideal es mantener un equilibrio. Evita los excesos y observa cómo reaccionan las hojas. ¿Alguna otra consulta?` }
+        { role: "ai", text: buildContextualReply(activePlant, trimmed) }
       ]);
     }, 1000);
   };
@@ -73,7 +120,7 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
     <div className="w-full h-full overflow-y-auto pb-20">
       <div className="bg-primary text-white p-6 pb-8 rounded-b-3xl">
         <div className="flex items-center gap-4 mb-4">
-          <button onClick={onBack} className="text-white hover:text-white/80 transition-colors">
+          <button type="button" onClick={onBack} className="text-white hover:text-white/80 transition-colors">
             <ArrowLeft className="w-6 h-6" />
           </button>
           <h1 className="text-xl font-semibold">Resultado del Escaneo</h1>
@@ -93,7 +140,7 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Coincidencia IA</p>
-              <p className="text-sm text-primary font-medium">{(Math.random() * (99 - 85) + 85).toFixed(1)}% de confianza</p>
+              <p className="text-sm text-primary font-medium">{confidence}% de confianza</p>
             </div>
           </div>
 
@@ -108,7 +155,7 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
           <h2 className="text-foreground mb-1 text-xl font-bold">{resultPlant.name}</h2>
           <p className="text-sm text-muted-foreground italic mb-3">{resultPlant.scientificName}</p>
 
-          <div className="bg-white rounded-xl p-3 mb-4 shadow-sm border border-border/50">
+          <div className="bg-card rounded-xl p-3 mb-4 shadow-sm border border-border/50">
             <p className="text-sm text-foreground/80 leading-relaxed">
               {resultPlant.description}
             </p>
@@ -116,14 +163,16 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
 
           <div className="flex gap-3">
             <button
-              onClick={onShareAsPost}
+              type="button"
+              onClick={() => onShareAsPost(resultPlant)}
               className="flex-1 bg-primary text-white py-3 rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
             >
               <Share2 className="w-5 h-5" />
               <span className="text-sm font-semibold">Compartir</span>
             </button>
             <button
-              onClick={onSaveToGallery}
+              type="button"
+              onClick={() => onSaveToGallery(resultPlant)}
               className="flex-1 bg-card text-foreground border border-border py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-muted/50 transition-colors shadow-sm active:scale-[0.98]"
             >
               <Bookmark className="w-5 h-5" />
@@ -175,10 +224,10 @@ export function ScanResultScreen({ plant, resumedQuestion, onBack, onSaveToGalle
           <div ref={chatScrollRef} className="p-4 h-64 overflow-y-auto space-y-4 bg-muted/20">
             {messages.map((msg, i) => (
               <div key={i} className={`flex gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${msg.role === 'user' ? 'bg-primary text-white' : 'bg-white border border-border text-primary'}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${msg.role === 'user' ? 'bg-primary text-white' : 'bg-card border border-border text-primary'}`}>
                   {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                 </div>
-                <div className={`p-3 rounded-2xl max-w-[80%] text-sm ${msg.role === 'user' ? 'bg-primary text-white rounded-tr-none shadow-sm' : 'bg-white border border-border text-foreground rounded-tl-none shadow-sm'}`}>
+                <div className={`p-3 rounded-2xl max-w-[80%] text-sm ${msg.role === 'user' ? 'bg-primary text-white rounded-tr-none shadow-sm' : 'bg-card border border-border text-foreground rounded-tl-none shadow-sm'}`}>
                   {msg.text}
                 </div>
               </div>

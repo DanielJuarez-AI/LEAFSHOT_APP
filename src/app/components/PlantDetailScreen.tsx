@@ -1,6 +1,6 @@
-import { ArrowLeft, Droplet, Sun, ThermometerSun, Heart, Share2 } from "lucide-react";
+import { ArrowLeft, Droplet, Sun, ThermometerSun, Heart, Share2, Check } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlantData, PLANTS_DATA } from "../data/plantsData";
 
 const DEFAULT_PLANT = PLANTS_DATA["Monstera"];
@@ -8,10 +8,58 @@ const DEFAULT_PLANT = PLANTS_DATA["Monstera"];
 interface PlantDetailScreenProps {
   onBack: () => void;
   plant?: PlantData;
+  isFavorite?: boolean;
+  onToggleFavorite?: (plantName: string) => void;
 }
 
-export function PlantDetailScreen({ onBack, plant = DEFAULT_PLANT }: PlantDetailScreenProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
+export function PlantDetailScreen({
+  onBack,
+  plant = DEFAULT_PLANT,
+  isFavorite = false,
+  onToggleFavorite,
+}: PlantDetailScreenProps) {
+  const [localFavorite, setLocalFavorite] = useState(isFavorite);
+  const [copied, setCopied] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+
+  const effectiveFavorite = onToggleFavorite ? isFavorite : localFavorite;
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleFavoriteClick = () => {
+    if (onToggleFavorite) {
+      onToggleFavorite(plant.name);
+    } else {
+      setLocalFavorite((prev) => !prev);
+    }
+  };
+
+  const handleShareClick = async () => {
+    const shareText = `${plant.name} (${plant.scientificName}) — ${plant.description}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: plant.name, text: shareText });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+      }
+    } catch {
+      // Ignorar cancelación del diálogo de compartir o falta de permisos
+    }
+    setCopied(true);
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      shareTimerRef.current = null;
+      setCopied(false);
+    }, 1500);
+  };
 
   return (
     <div className="w-full h-full overflow-y-auto pb-20">
@@ -25,21 +73,32 @@ export function PlantDetailScreen({ onBack, plant = DEFAULT_PLANT }: PlantDetail
         </div>
 
         <button
+          type="button"
           onClick={onBack}
           className="absolute top-6 left-6 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-lg"
         >
-          <ArrowLeft className="w-6 h-6 text-foreground" />
+          <ArrowLeft className="w-6 h-6 text-[#1a3a2e]" />
         </button>
 
         <button
-          onClick={() => setIsFavorite(!isFavorite)}
+          type="button"
+          onClick={handleFavoriteClick}
           className="absolute top-6 right-16 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-lg"
         >
-          <Heart className={`w-6 h-6 ${isFavorite ? "fill-destructive text-destructive" : "text-foreground"}`} />
+          <Heart className={`w-6 h-6 ${effectiveFavorite ? "fill-destructive text-destructive" : "text-[#1a3a2e]"}`} />
         </button>
 
-        <button className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-lg">
-          <Share2 className="w-6 h-6 text-foreground" />
+        <button
+          type="button"
+          onClick={handleShareClick}
+          aria-label="Compartir planta"
+          className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-lg"
+        >
+          {copied ? (
+            <Check className="w-6 h-6 text-[#2d6a4f]" />
+          ) : (
+            <Share2 className="w-6 h-6 text-[#1a3a2e]" />
+          )}
         </button>
       </div>
 

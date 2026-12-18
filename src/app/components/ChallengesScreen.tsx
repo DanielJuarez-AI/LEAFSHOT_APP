@@ -1,96 +1,22 @@
-import { Target, Flame, Trophy, Star, CheckCircle2, ChevronRight, Gift } from "lucide-react";
-import { useState } from "react";
+import { Target, Flame, Trophy, Star, CheckCircle2, Gift } from "lucide-react";
 import { motion } from "motion/react";
+import type { ChallengeItem, CompletedChallengeItem } from "../types";
 
-// Tipos para estructurar bien los datos
-interface Challenge {
-  id: number;
-  title: string;
-  description: string;
-  progress: number;
-  total: number;
-  rewardText: string;
-  rewardCoins: number;
-  icon: any;
-  color: string;
-  bg: string;
+interface ChallengesScreenProps {
+  leafCoins: number;
+  streak: number;
+  activeChallenges: ChallengeItem[];
+  completedChallenges: CompletedChallengeItem[];
+  onClaimReward: (challenge: ChallengeItem) => void;
 }
 
-interface CompletedChallenge {
-  id: number;
-  title: string;
-  date: string;
-}
-
-export function ChallengesScreen() {
-  // --- ESTADOS INTERNOS ---
-  const [leafCoins, setLeafCoins] = useState(350);
-  const [streak, setStreak] = useState(5);
-
-  const [activeChallenges, setActiveChallenges] = useState<Challenge[]>([
-    {
-      id: 1,
-      title: "Explorador de Desiertos",
-      description: "Identifica 3 tipos diferentes de cactus o suculentas.",
-      progress: 3, // ¡Este ya está listo para reclamar!
-      total: 3,
-      rewardText: "150 Monedas Leaf",
-      rewardCoins: 150,
-      icon: Flame,
-      color: "text-orange-500",
-      bg: "bg-orange-500/10",
-    },
-    {
-      id: 2,
-      title: "Constancia Verde",
-      description: "Abre la aplicación 7 días seguidos para regar tus plantas.",
-      progress: 5,
-      total: 7,
-      rewardText: "50 Monedas Leaf",
-      rewardCoins: 50,
-      icon: Target,
-      color: "text-primary",
-      bg: "bg-primary/10",
-    },
-    {
-      id: 4,
-      title: "Coleccionista Experto",
-      description: "Agrega 10 plantas a tu colección personal.",
-      progress: 6,
-      total: 10,
-      rewardText: "200 Monedas Leaf",
-      rewardCoins: 200,
-      icon: Trophy,
-      color: "text-yellow-500",
-      bg: "bg-yellow-500/10",
-    }
-  ]);
-
-  const [completedChallenges, setCompletedChallenges] = useState<CompletedChallenge[]>([
-    {
-      id: 3,
-      title: "Mi Primera Selva",
-      date: "Completado el 12 Abr",
-    }
-  ]);
-
-  // --- FUNCIÓN PARA RECLAMAR PREMIOS ---
-  const handleClaimReward = (challenge: Challenge) => {
-    // 1. Sumar las monedas al perfil
-    setLeafCoins(prev => prev + challenge.rewardCoins);
-
-    // 2. Mover de "Activos" a "Completados"
-    setActiveChallenges(prev => prev.filter(c => c.id !== challenge.id));
-    
-    setCompletedChallenges(prev => [
-      {
-        id: challenge.id,
-        title: challenge.title,
-        date: "Completado justo ahora",
-      },
-      ...prev
-    ]);
-  };
+export function ChallengesScreen({
+  leafCoins,
+  streak,
+  activeChallenges,
+  completedChallenges,
+  onClaimReward,
+}: ChallengesScreenProps) {
 
   return (
     <div className="w-full h-full overflow-y-auto pb-24">
@@ -164,9 +90,10 @@ export function ChallengesScreen() {
                     {isReadyToClaim ? (
                       // ESTADO: LISTO PARA RECLAMAR
                       <motion.button
+                        type="button"
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => handleClaimReward(challenge)}
+                        onClick={() => onClaimReward(challenge)}
                         className="mt-2 w-full bg-gradient-to-r from-yellow-400 to-yellow-600 text-white font-bold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all"
                       >
                         <Gift className="w-5 h-5" />
@@ -222,7 +149,7 @@ export function ChallengesScreen() {
                   <CheckCircle2 className="w-6 h-6 text-green-600" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-foreground strike">{challenge.title}</h3>
+                  <h3 className="text-sm font-semibold text-foreground line-through">{challenge.title}</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">{challenge.date}</p>
                 </div>
               </motion.div>

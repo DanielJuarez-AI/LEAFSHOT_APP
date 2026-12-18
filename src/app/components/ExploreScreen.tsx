@@ -22,9 +22,10 @@ export function ExploreScreen({ onPlantClick }: ExploreScreenProps) {
   const filteredPlants = useMemo(() => {
     return ALL_PLANTS.filter((plant) => {
       const searchLower = searchQuery.toLowerCase();
-      const matchesSearch = 
-        plant.name.toLowerCase().includes(searchLower) || 
-        plant.scientificName.toLowerCase().includes(searchLower);
+      const matchesSearch =
+        plant.name.toLowerCase().includes(searchLower) ||
+        plant.scientificName.toLowerCase().includes(searchLower) ||
+        plant.category.toLowerCase().includes(searchLower);
         
       const matchesCategory = selectedCategory === "Todas" || plant.category === selectedCategory;
       

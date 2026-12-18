@@ -1,24 +1,31 @@
 import { Camera, Image as ImageIcon, Sparkles, MessageSquare, ChevronRight, Bot } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { RecentChatItem } from "../types";
 
 interface LibraryScreenProps {
+  recentChats: RecentChatItem[];
   onTakePhoto?: () => void;
   onPickGallery?: () => void;
   onResumeChat?: (plantName: string, question: string) => void;
 }
 
-const RECENT_CHATS = [
-  { id: 1, plant: "Monstera Deliciosa", date: "Hoy", preview: "¿Por qué las hojas de mi Monstera se ponen amarillas?" },
-  { id: 2, plant: "Suculenta Echeveria", date: "Ayer", preview: "¿Cuánta luz de sol directa necesita al día?" },
-  { id: 3, plant: "Ahuehuete", date: "Hace 3 días", preview: "Consejos para plantar un Ahuehuete cerca de un río." },
-];
-
-export function LibraryScreen({ onTakePhoto, onPickGallery, onResumeChat }: LibraryScreenProps) {
+export function LibraryScreen({ recentChats, onTakePhoto, onPickGallery, onResumeChat }: LibraryScreenProps) {
   const [analyzing, setAnalyzing] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const handleTakePhoto = () => {
+    if (analyzing) return;
     setAnalyzing(true);
-    setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       setAnalyzing(false);
       onTakePhoto?.();
     }, 2000);
@@ -61,8 +68,10 @@ export function LibraryScreen({ onTakePhoto, onPickGallery, onResumeChat }: Libr
 
         <div className="grid grid-cols-2 gap-4">
           <button
+            type="button"
             onClick={handleTakePhoto}
-            className="bg-primary text-white p-6 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex flex-col items-center gap-3"
+            disabled={analyzing}
+            className="bg-primary text-white p-6 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex flex-col items-center gap-3"
           >
             <div className="bg-white/20 p-4 rounded-full">
               <Camera className="w-8 h-8" />
@@ -71,6 +80,7 @@ export function LibraryScreen({ onTakePhoto, onPickGallery, onResumeChat }: Libr
           </button>
 
           <button
+            type="button"
             onClick={handleGallery}
             className="bg-card text-foreground p-6 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] border border-border flex flex-col items-center gap-3"
           >
@@ -87,8 +97,9 @@ export function LibraryScreen({ onTakePhoto, onPickGallery, onResumeChat }: Libr
           </h2>
           
           <div className="space-y-3">
-            {RECENT_CHATS.map((chat) => (
+            {recentChats.map((chat) => (
               <button 
+                type="button"
                 key={chat.id}
                 onClick={() => onResumeChat?.(chat.plant, chat.preview)}
                 className="w-full bg-card hover:bg-muted/50 transition-colors p-4 rounded-2xl border border-border shadow-sm flex items-center gap-4 text-left active:scale-[0.99]"

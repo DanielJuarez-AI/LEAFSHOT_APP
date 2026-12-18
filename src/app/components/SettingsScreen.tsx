@@ -1,16 +1,70 @@
 import { ArrowLeft, User, Mail, Camera, Palette, Bell, Lock, LogOut, Crown, Check } from "lucide-react";
+import { useRef, useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
+import type { AppUserProfile } from "../types";
 
 interface SettingsScreenProps {
+  userProfile: AppUserProfile;
+  onUpdateProfile: (patch: Partial<AppUserProfile>) => void;
+  onToggleTheme: () => void;
+  onLogout: () => void;
   onBack: () => void;
 }
 
-export function SettingsScreen({ onBack }: SettingsScreenProps) {
+export function SettingsScreen({
+  userProfile,
+  onUpdateProfile,
+  onToggleTheme,
+  onLogout,
+  onBack,
+}: SettingsScreenProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editingField, setEditingField] = useState<"handle" | "email" | "password" | null>(null);
+  const [draftHandle, setDraftHandle] = useState(userProfile.handle);
+  const [draftEmail, setDraftEmail] = useState(userProfile.email);
+  const [draftPassword, setDraftPassword] = useState("");
+  const [passwordSaved, setPasswordSaved] = useState(false);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onUpdateProfile({ avatar: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveHandle = () => {
+    const cleaned = draftHandle.trim();
+    if (cleaned) {
+      onUpdateProfile({ handle: cleaned.startsWith("@") ? cleaned : `@${cleaned}` });
+    }
+    setEditingField(null);
+  };
+
+  const handleSaveEmail = () => {
+    const cleaned = draftEmail.trim();
+    if (cleaned) {
+      onUpdateProfile({ email: cleaned });
+    }
+    setEditingField(null);
+  };
+
+  const handleSavePassword = () => {
+    if (!draftPassword.trim()) return;
+    setDraftPassword("");
+    setPasswordSaved(true);
+    setEditingField(null);
+  };
+
   return (
     <div className="w-full h-full overflow-y-auto pb-20">
       <div className="bg-primary text-white p-6 pb-8 rounded-b-3xl">
         <div className="flex items-center gap-4 mb-4">
-          <button onClick={onBack} className="text-white hover:text-white/80 transition-colors">
+          <button type="button" onClick={onBack} className="text-white hover:text-white/80 transition-colors">
             <ArrowLeft className="w-6 h-6" />
           </button>
           <h1 className="text-xl font-semibold">Configuración</h1>
@@ -44,8 +98,12 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             </li>
           </ul>
           
-          <button className="w-full bg-white text-orange-600 py-3.5 rounded-2xl font-bold text-sm shadow-md hover:bg-white/90 transition-all active:scale-[0.98] relative z-10">
-            Actualizar ahora
+          <button
+            type="button"
+            onClick={() => onUpdateProfile({ isPremium: !userProfile.isPremium })}
+            className="w-full bg-white text-orange-600 py-3.5 rounded-2xl font-bold text-sm shadow-md hover:bg-white/90 transition-all active:scale-[0.98] relative z-10"
+          >
+            {userProfile.isPremium ? "Premium activo" : "Actualizar ahora"}
           </button>
         </div>
 
@@ -57,17 +115,28 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               <div className="flex items-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
                   <ImageWithFallback
-                    src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&auto=format"
+                    src={userProfile.avatar}
                     alt="Foto de perfil"
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div>
                   <p className="text-sm font-medium">Foto de perfil</p>
-                  <p className="text-xs text-muted-foreground">Ana Martínez</p>
+                  <p className="text-xs text-muted-foreground">{userProfile.name}</p>
                 </div>
               </div>
-              <button className="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors"
+              >
                 <Camera className="w-5 h-5" />
               </button>
             </div>
@@ -78,11 +147,37 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                   <User className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">Nombre de usuario</p>
-                    <p className="text-xs text-muted-foreground">@ana_plants</p>
+                    <p className="text-xs text-muted-foreground">{userProfile.handle}</p>
                   </div>
                 </div>
-                <button className="text-xs font-semibold text-primary">Editar</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftHandle(userProfile.handle);
+                    setEditingField(editingField === "handle" ? null : "handle");
+                  }}
+                  className="text-xs font-semibold text-primary"
+                >
+                  Editar
+                </button>
               </div>
+              {editingField === "handle" && (
+                <div className="flex gap-2 mt-2">
+                  <input
+                    type="text"
+                    value={draftHandle}
+                    onChange={(e) => setDraftHandle(e.target.value)}
+                    className="flex-1 bg-input-background text-foreground px-3 py-1.5 rounded-lg border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveHandle}
+                    className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-border pt-4">
@@ -91,11 +186,37 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                   <Mail className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">Correo electrónico</p>
-                    <p className="text-xs text-muted-foreground">ana@example.com</p>
+                    <p className="text-xs text-muted-foreground">{userProfile.email}</p>
                   </div>
                 </div>
-                <button className="text-xs font-semibold text-primary">Editar</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftEmail(userProfile.email);
+                    setEditingField(editingField === "email" ? null : "email");
+                  }}
+                  className="text-xs font-semibold text-primary"
+                >
+                  Editar
+                </button>
               </div>
+              {editingField === "email" && (
+                <div className="flex gap-2 mt-2">
+                  <input
+                    type="email"
+                    value={draftEmail}
+                    onChange={(e) => setDraftEmail(e.target.value)}
+                    className="flex-1 bg-input-background text-foreground px-3 py-1.5 rounded-lg border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveEmail}
+                    className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -109,10 +230,16 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                 <Palette className="w-5 h-5 text-muted-foreground" />
                 <div>
                   <p className="text-sm font-medium">Tema de la app</p>
-                  <p className="text-xs text-muted-foreground">Claro</p>
+                  <p className="text-xs text-muted-foreground">
+                    {userProfile.theme === "dark" ? "Oscuro" : "Claro"}
+                  </p>
                 </div>
               </div>
-              <button className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-semibold hover:bg-primary/20 transition-colors">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-semibold hover:bg-primary/20 transition-colors"
+              >
                 Cambiar
               </button>
             </div>
@@ -123,11 +250,18 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                   <Bell className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">Notificaciones</p>
-                    <p className="text-xs text-muted-foreground">Activadas</p>
+                    <p className="text-xs text-muted-foreground">
+                      {userProfile.notificationsEnabled ? "Activadas" : "Desactivadas"}
+                    </p>
                   </div>
                 </div>
                 <label className="relative inline-block w-12 h-6">
-                  <input type="checkbox" defaultChecked className="sr-only peer" />
+                  <input
+                    type="checkbox"
+                    checked={userProfile.notificationsEnabled}
+                    onChange={(e) => onUpdateProfile({ notificationsEnabled: e.target.checked })}
+                    className="sr-only peer"
+                  />
                   <div className="w-full h-full bg-switch-background rounded-full peer-checked:bg-primary transition-colors cursor-pointer"></div>
                   <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
                 </label>
@@ -140,17 +274,49 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           <h3 className="mb-4 text-primary font-semibold">Seguridad</h3>
 
           <div className="space-y-4">
-            <button className="w-full flex items-center justify-between hover:bg-muted/50 p-2 -mx-2 rounded-lg transition-colors">
+            <button
+              type="button"
+              onClick={() => {
+                setPasswordSaved(false);
+                setEditingField(editingField === "password" ? null : "password");
+              }}
+              className="w-full flex items-center justify-between hover:bg-muted/50 p-2 -mx-2 rounded-lg transition-colors"
+            >
               <div className="flex items-center gap-3">
                 <Lock className="w-5 h-5 text-muted-foreground" />
                 <p className="text-sm font-medium">Cambiar contraseña</p>
               </div>
               <span className="text-muted-foreground">›</span>
             </button>
+            {editingField === "password" && (
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={draftPassword}
+                  onChange={(e) => setDraftPassword(e.target.value)}
+                  placeholder="Nueva contraseña"
+                  className="flex-1 bg-input-background text-foreground px-3 py-1.5 rounded-lg border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
+                />
+                <button
+                  type="button"
+                  onClick={handleSavePassword}
+                  className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold"
+                >
+                  Guardar
+                </button>
+              </div>
+            )}
+            {passwordSaved && (
+              <p className="text-xs text-primary">Contraseña actualizada.</p>
+            )}
           </div>
         </div>
 
-        <button className="w-full bg-destructive/10 text-destructive py-4 rounded-xl flex items-center justify-center gap-2 font-semibold hover:bg-destructive/20 transition-colors">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full bg-destructive/10 text-destructive py-4 rounded-xl flex items-center justify-center gap-2 font-semibold hover:bg-destructive/20 transition-colors"
+        >
           <LogOut className="w-5 h-5" />
           <span>Cerrar sesión</span>
         </button>

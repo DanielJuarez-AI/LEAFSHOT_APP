@@ -23,8 +23,10 @@ export function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
 
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
+              aria-current={isActive ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-1 transition-all duration-300 ${
                 isActive ? "text-primary" : "text-muted-foreground hover:text-primary/70"
               }`}
