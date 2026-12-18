@@ -59,7 +59,7 @@ export const USER_PROFILES: Record<string, OtherUser> = {
       { id: 1, name: "Saguaro", image: PLANTS_DATA.Saguaro.image },
       { id: 2, name: "Mezquite", image: PLANTS_DATA.Mezquite.image },
       { id: 3, name: "Pata de Elefante", image: PLANTS_DATA.PataElefante.image },
-      { id: 4, name: "Bonsái Ficus Retusa", image: "https://images.unsplash.com/photo-1599839619722-39751411ea63?w=300&h=300&fit=crop&auto=format" },
+      { id: 4, name: "Bonsái Ficus Retusa", image: PLANTS_DATA.Bonsai.image },
     ],
   },
   "Ana Martínez": {

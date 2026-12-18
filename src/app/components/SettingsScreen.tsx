@@ -108,7 +108,7 @@ export function SettingsScreen({
         </div>
 
         <div className="bg-card rounded-2xl p-4 border border-border">
-          <h3 className="mb-4 text-primary font-semibold">Perfil</h3>
+          <h3 className="mb-4 text-primary dark:text-[#95d5b2] font-semibold">Perfil</h3>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -135,7 +135,7 @@ export function SettingsScreen({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors"
+                className="text-primary dark:text-[#95d5b2] hover:bg-primary/10 dark:hover:bg-[#95d5b2]/15 p-2 rounded-full transition-colors"
               >
                 <Camera className="w-5 h-5" />
               </button>
@@ -156,7 +156,7 @@ export function SettingsScreen({
                     setDraftHandle(userProfile.handle);
                     setEditingField(editingField === "handle" ? null : "handle");
                   }}
-                  className="text-xs font-semibold text-primary"
+                  className="text-xs font-semibold text-primary dark:text-[#95d5b2]"
                 >
                   Editar
                 </button>
@@ -195,7 +195,7 @@ export function SettingsScreen({
                     setDraftEmail(userProfile.email);
                     setEditingField(editingField === "email" ? null : "email");
                   }}
-                  className="text-xs font-semibold text-primary"
+                  className="text-xs font-semibold text-primary dark:text-[#95d5b2]"
                 >
                   Editar
                 </button>
@@ -222,7 +222,7 @@ export function SettingsScreen({
         </div>
 
         <div className="bg-card rounded-2xl p-4 border border-border">
-          <h3 className="mb-4 text-primary font-semibold">Preferencias</h3>
+          <h3 className="mb-4 text-primary dark:text-[#95d5b2] font-semibold">Preferencias</h3>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -238,7 +238,7 @@ export function SettingsScreen({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-semibold hover:bg-primary/20 transition-colors"
+                className="px-4 py-2 bg-primary/10 dark:bg-[#95d5b2]/15 text-primary dark:text-[#95d5b2] rounded-lg text-xs font-semibold hover:bg-primary/20 dark:hover:bg-[#95d5b2]/25 transition-colors"
               >
                 Cambiar
               </button>
@@ -271,7 +271,7 @@ export function SettingsScreen({
         </div>
 
         <div className="bg-card rounded-2xl p-4 border border-border">
-          <h3 className="mb-4 text-primary font-semibold">Seguridad</h3>
+          <h3 className="mb-4 text-primary dark:text-[#95d5b2] font-semibold">Seguridad</h3>
 
           <div className="space-y-4">
             <button
