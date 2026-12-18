@@ -2,15 +2,10 @@ import { Heart, MessageCircle, Bookmark, Send } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useState } from "react";
 
-export const USER_PROFILES: Record<string, {
-  name: string;
-  handle: string;
-  avatar: string;
-  plants: number;
-  photos: number;
-  saved: number;
-  gallery: { id: number; image: string; name: string }[];
-}> = {
+import { PLANTS_DATA } from "../data/plantsData";
+import type { OtherUser } from "../types";
+
+export const USER_PROFILES: Record<string, OtherUser> = {
   "María García": {
     name: "María García",
     handle: "@maria_green",
@@ -61,9 +56,9 @@ export const USER_PROFILES: Record<string, {
     photos: 43,
     saved: 15,
     gallery: [
-      { id: 1, name: "Saguaro", image: "https://images.unsplash.com/photo-1463131336055-6b5d9bc37f59?w=300&h=300&fit=crop&auto=format" },
-      { id: 2, name: "Mezquite", image: "https://images.unsplash.com/photo-1629813203673-a4427b049d59?w=300&h=300&fit=crop&auto=format" },
-      { id: 3, name: "Pata de Elefante", image: "https://images.unsplash.com/photo-1508022644260-eb02ec5607db?w=300&h=300&fit=crop&auto=format" },
+      { id: 1, name: "Saguaro", image: PLANTS_DATA.Saguaro.image },
+      { id: 2, name: "Mezquite", image: PLANTS_DATA.Mezquite.image },
+      { id: 3, name: "Pata de Elefante", image: PLANTS_DATA.PataElefante.image },
       { id: 4, name: "Bonsái Ficus Retusa", image: "https://images.unsplash.com/photo-1599839619722-39751411ea63?w=300&h=300&fit=crop&auto=format" },
     ],
   },
@@ -75,7 +70,7 @@ export const USER_PROFILES: Record<string, {
     photos: 156,
     saved: 42,
     gallery: [
-      { id: 1, name: "Lengua de Suegra", image: "https://images.unsplash.com/photo-1572688484432-280f2848b301?w=300&h=300&fit=crop&auto=format" },
+      { id: 1, name: "Lengua de Suegra", image: PLANTS_DATA.Sansevieria.image },
       { id: 2, name: "Ficus Lyrata", image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300&h=300&fit=crop&auto=format" },
       { id: 3, name: "Planta China del Dinero", image: "https://images.unsplash.com/photo-1589999251554-21789097351f?w=300&h=300&fit=crop&auto=format" },
       { id: 4, name: "Planta ZZ", image: "https://images.unsplash.com/photo-1632207691143-643e2a9a9361?w=300&h=300&fit=crop&auto=format" },

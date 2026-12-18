@@ -348,7 +348,7 @@ export const PLANTS_DATA: Record<string, PlantData> = {
   Mezquite: {
     name: "Mezquite",
     scientificName: "Prosopis glandulosa",
-    image: "https://oem.com.mx/elheraldodechihuahua/img/15179757/1662554386/BASE_LANDSCAPE/1200/image.webp",
+    image: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Prosopis-glandulosa-foliage.JPG",
     category: "Árboles",
     description: "Árbol extremadamente resistente a la sequía, nativo de zonas áridas y semiáridas.",
     water: "Muy escaso. Sobrevive con la lluvia natural.",
