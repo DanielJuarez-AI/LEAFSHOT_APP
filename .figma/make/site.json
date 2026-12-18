@@ -1,4 +1,6 @@
 {
+  "title": "LeafShot",
+  "language": "es",
   "description": "LeafShot connects young users and students with a passion for botany and biology, allowing them to identify plants and share their discoveries.",
   "robots": {
     "index": false
